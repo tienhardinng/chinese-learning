@@ -1,0 +1,1 @@
+self.onfetch=e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||!(u.origin===location.origin||/cdnjs|fonts\.(googleapis|gstatic)/.test(u.host)))return;e.respondWith(caches.open('hz').then(async c=>{try{const r=await fetch(e.request);if(r.ok)c.put(e.request,r.clone());return r}catch(x){return await c.match(e.request)||Response.error()}}))};
