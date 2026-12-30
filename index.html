@@ -59,6 +59,25 @@ button,select,input{min-height:44px;font-size:16px;border-radius:10px;touch-acti
 .res .h{font:700 34px/1.35 "Noto Serif SC",serif}.res .py{margin:4px 0;font-size:18px}.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:20px;padding:1px 10px;margin-right:6px}
 .exa .h{font:500 20px "Noto Serif SC",serif}.note{white-space:pre-wrap;color:var(--ink)}
 @media(orientation:portrait){#ai{top:auto;left:0;width:100%;height:72dvh;border-radius:22px 22px 0 0;border-top:1px solid var(--line);padding-top:14px}}
+/* Liquid glass */
+:root{--glass:#ffffff8c;--edge:#ffffffd9;--shade:#1b3a4a26;--wall:radial-gradient(at 8% 12%,#9fe3d2 0,transparent 45%),radial-gradient(at 92% 8%,#ffc4b8 0,transparent 42%),radial-gradient(at 78% 92%,#b9ccff 0,transparent 48%),radial-gradient(at 12% 88%,#ffe3a6 0,transparent 40%),#eaf1f4}
+:root[data-theme=dark]{--glass:#1c262e80;--edge:#ffffff2b;--shade:#0008;--wall:radial-gradient(at 8% 12%,#14584c 0,transparent 45%),radial-gradient(at 92% 8%,#6a2b33 0,transparent 42%),radial-gradient(at 78% 92%,#27356e 0,transparent 48%),radial-gradient(at 12% 88%,#5a4514 0,transparent 40%),#0c1216}
+body{background:var(--wall)}main,#study,#cards,#pdf{background:transparent}
+header.bar{margin:8px 10px 0;border-radius:26px}#ai header{margin:0;border-radius:0}
+#study{padding:8px 10px;gap:2px}
+.pane{background:var(--glass);border:1px solid var(--edge);border-radius:24px;overflow:hidden;box-shadow:0 8px 28px var(--shade)}
+.pane.full{border-radius:0;background:var(--wall)}#gut{background:transparent}
+header.bar,#card,#ai{background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 1px var(--edge),0 10px 32px var(--shade);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+#card{border-radius:32px}
+button,select,input{background:linear-gradient(160deg,var(--edge),var(--glass) 55%);border:1px solid var(--edge);border-radius:22px;box-shadow:inset 0 1px 1px var(--edge),0 2px 8px var(--shade)}
+[data-theme=dark] :is(button,select,input){background:#ffffff14}
+button{transition:transform .15s}button:active{transform:scale(.95)}
+button.on,[data-theme=dark] button.on{background:linear-gradient(160deg,#35b39a,#0f6b5c);color:#fff}
+#fab,[data-theme=dark] #fab{background:linear-gradient(160deg,#ff7a6bd9,#c8372dd9);color:#fff;border:1px solid #ffffff80;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.res,.exa{background:var(--glass);border-color:var(--edge);border-radius:20px}
+@media(orientation:portrait){#ai{border-radius:32px 32px 0 0}}
+@media(prefers-reduced-transparency:reduce){:root{--glass:#fff}:root[data-theme=dark]{--glass:#18221f}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
 </style></head><body>
 <header class="bar"><b>汉语角</b><button id="tS" class="on">Học bài</button><button id="tC">Flashcard</button><button id="theme" aria-label="Đổi giao diện sáng tối"></button><button id="hideFab">Ẩn/hiện nút tra từ</button></header>
 <main>
