@@ -187,7 +187,7 @@ async function openBook(){const n=$('books').value,id=++seq;io?.disconnect();doc
  if(!n){$('pdf').innerHTML='<p class="empty">Chưa có giáo trình. Bấm nút tải lên ⬆, file được lưu ngay trên máy này.</p>';return}keep('book',n);$('pdf').innerHTML='<p class="empty">Đang mở…</p>';
  try{pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.worker.min.js';const data=await(await tx('readonly',o=>o.get(n))).arrayBuffer();const d=await pdfjsLib.getDocument({data,isEvalSupported:false,cMapUrl:CDN+'cmaps/',cMapPacked:true}).promise;if(id!==seq)return d.destroy();doc=d;layout()}catch{$('pdf').innerHTML='<p class="empty">Không mở được PDF này. Kiểm tra mạng hoặc thử tải lại file.</p>'}}
 async function layout(){const d=doc,box=$('pdf');if(!d||!box.clientWidth)return;const n=$('books').value,p=load('pages',{})[n]||1,v=(await d.getPage(1)).getViewport({scale:1}),w=(paged?Math.min(box.clientWidth-12,(box.clientHeight-12)*v.width/v.height):box.clientWidth-12)*zoom;if(d!==doc)return;
- io?.disconnect();box.innerHTML='';box.classList.toggle('paged',paged);box.classList.toggle('zoomed',zoom>1);io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?draw(d,e.target,w):(e.target.innerHTML='',e.target.on=0)),{root:box,rootMargin:'600px 0px'});
+ io?.disconnect();box.innerHTML='';box.classList.toggle('paged',paged);box.classList.toggle('zoomed',zoom>1);io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?draw(d,e.target,w):paged&&Math.abs(e.target.dataset.n-page)<3||(e.target.innerHTML='',e.target.on=0)),{root:box,rootMargin:'600px 0px'});
  for(let k=1;k<=d.numPages;k++){const el=document.createElement('div');el.className='pg';el.dataset.n=k;el.style.cssText=`width:${w}px;height:${w*v.height/v.width}px`;box.append(el);io.observe(el)}jump(p)}
 const draw=(d,el,w)=>{if(!el.on)el.job=draw0(d,el,w);return el.job};
 async function draw0(d,el,w){if(el.on)return;el.on=1;const page=await d.getPage(+el.dataset.n),v=page.getViewport({scale:w/page.getViewport({scale:1}).width});el.style.height=v.height+'px';
@@ -195,10 +195,11 @@ async function draw0(d,el,w){if(el.on)return;el.on=1;const page=await d.getPage(
  paint(el);await page.render({canvasContext:c.getContext('2d'),viewport:v,transform:[r,0,0,r,0,0]}).promise;pdfjsLib.renderTextLayer({textContentSource:await page.getTextContent(),container:t,viewport:v})}
 let paged=load('paged',false),page=1;
 const jump=p=>{const box=$('pdf'),all=box.querySelectorAll('.pg');if(!all.length)return;p=Math.min(all.length,Math.max(1,Math.round(p)||1));page=p;$('page').value=p;const m=load('pages',{});m[$('books').value]=p;keep('pages',m);
- if(paged){box.style.setProperty('--from',(box.dataset.dir<0?'-':'')+'24px');all.forEach((e,k)=>e.classList.toggle('cur',k===p-1));box.scrollTop=box.scrollLeft=0}else box.scrollTop=all[p-1].offsetTop-box.offsetTop};
-let F=null;
+ if(paged){box.style.setProperty('--from',(box.dataset.dir<0?'-':'')+'24px');all.forEach((e,k)=>e.classList.toggle('cur',k===p-1));box.scrollTop=box.scrollLeft=0;preload()}else box.scrollTop=all[p-1].offsetTop-box.offsetTop};
+let F=null,pre;
+function preload(){clearTimeout(pre);pre=setTimeout(()=>{const all=$('pdf').querySelectorAll('.pg'),cur=all[page-1];if(!doc||!paged||!cur)return;const w=parseFloat(cur.style.width);all.forEach((e,k)=>{const far=Math.abs(k+1-page);if(far<3)draw(doc,e,w)?.catch(()=>{e.on=0});else if(e.on){e.innerHTML='';e.on=0}})},60)}
 function snap(el){const s=el.querySelector('canvas'),c=document.createElement('canvas');c.width=s.width;c.height=s.height;const g=c.getContext('2d');g.drawImage(s,0,0);g.globalCompositeOperation='multiply';g.globalAlpha=.75;g.fillStyle='#ffe45c';for(const[x,y,w,z]of marks[$('books').value]?.[el.dataset.n]||[])g.fillRect(x*c.width,y*c.height,w*c.width,z*c.height);return c}
-async function startFlip(d){const d0=doc,box=$('pdf'),all=box.querySelectorAll('.pg'),to=page+d;if(!d0||!paged||F||to<1||to>all.length)return null;const f=F={d,to,t:d>0?0:1};
+async function startFlip(d){F?.finish?.();const d0=doc,box=$('pdf'),all=box.querySelectorAll('.pg'),to=page+d;if(!d0||!paged||F||to<1||to>all.length)return null;const f=F={d,to,t:d>0?0:1};
  const cur=all[page-1],next=all[to-1],w=parseFloat(cur.style.width);
  try{await Promise.all([draw(d0,cur,w),draw(d0,next,w)]);if(d0!==doc||!next.querySelector('canvas'))throw 0;f.img=snap(d>0?cur:next)}catch{F=null;return null}
  box.scrollTop=box.scrollLeft=0;const c=document.createElement('canvas'),r=Math.min(devicePixelRatio||1,2),b=box.getBoundingClientRect(),pp=$('pp').getBoundingClientRect(),p=cur.getBoundingClientRect();
@@ -212,11 +213,12 @@ function paintCurl(f){const{c,r,x,y,W,H,img,t}=f,g=c.getContext('2d');g.setTrans
  const fw=Math.max(W-fx,1),m=2*ux*uy;g.save();g.globalAlpha=Math.min(1,(1-t)*4);g.transform(2*ux*ux-1,m,m,2*uy*uy-1,a-(2*ux*ux-1)*a,-m*a);
  path(right);g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=24*r;g.fillStyle='#fbf8f1';g.fill();g.shadowColor='transparent';g.clip();
  const al=g.globalAlpha;g.globalAlpha=al*.13;g.drawImage(img,0,0,W,H);g.globalAlpha=al;g.fillStyle=grad(fw,[[0,'rgba(0,0,0,.25)'],[.18,'rgba(255,255,255,.55)'],[.55,'rgba(0,0,0,.03)'],[1,'rgba(0,0,0,.16)']]);g.fillRect(0,0,W,H);g.restore()}
-function endFlip(f,ok){const from=f.t,goal=(f.d>0)===ok?1:0,t0=performance.now(),dur=(f.tap?850:120+420*Math.abs(goal-from));f.done=true;
- const step=now=>{const p=Math.min(1,(now-t0)/dur);f.t=from+(goal-from)*(f.tap?(1-Math.cos(Math.PI*p))/2:1-(1-p)**3);paintCurl(f);if(p<1)return requestAnimationFrame(step);if(f.d>0&&!ok)jump(f.to-1);if(f.d<0&&ok)jump(f.to);f.c.remove();F=null};requestAnimationFrame(step)}
+function endFlip(f,ok){const from=f.t,goal=(f.d>0)===ok?1:0,t0=performance.now(),dur=f.tap?320:90+260*Math.abs(goal-from);let id;f.done=true;
+ f.finish=()=>{cancelAnimationFrame(id);if(f.d>0&&!ok)jump(f.to-1);if(f.d<0&&ok)jump(f.to);f.c.remove();if(F===f)F=null};
+ const step=now=>{const p=Math.min(1,Math.max(0,(now-t0)/dur));f.t=from+(goal-from)*(1-(1-p)**2);paintCurl(f);if(p<1)id=requestAnimationFrame(step);else f.finish()};step(t0+(f.tap?40:0))}
 const turn=async d=>{const f=await startFlip(d);if(f){f.tap=true;endFlip(f,true)}};
 let sw=null;
-$('pdf').addEventListener('pointerdown',e=>{if(!paged||mode||F||e.button)return;const text=e.pointerType==='mouse'&&!!e.target.closest('.tl span');sw={x:e.clientX,y:e.clientY,at:Date.now(),text};if(e.pointerType==='mouse'&&!text)e.preventDefault()});
+$('pdf').addEventListener('pointerdown',e=>{if(!paged||mode||(F&&!F.done)||e.button)return;const text=e.pointerType==='mouse'&&!!e.target.closest('.tl span');sw={x:e.clientX,y:e.clientY,at:Date.now(),text};if(e.pointerType==='mouse'&&!text)e.preventDefault()});
 window.addEventListener('pointermove',async e=>{const s=sw;if(!s)return;s.lx=e.clientX;const dx=e.clientX-s.x;if(!s.on){if(s.text||zoom>1||Math.abs(dx)<12||Math.abs(dx)<Math.abs(e.clientY-s.y)||String(getSelection()).trim())return;s.on=true;s.job=startFlip(dx<0?1:-1)}const f=await s.job;if(f&&!f.done){const q=Math.max(0,Math.min(1,(s.lx-s.x)*-f.d/(f.W*.9)));f.t=f.d>0?q:1-q;paintCurl(f)}});
 const release=async e=>{const s=sw;sw=null;if(!s)return;if(s.on){const f=await s.job;if(f){const q=f.d>0?f.t:1-f.t,fast=Date.now()-s.at<300;endFlip(f,e.type!=='pointercancel'&&(q>.35||fast&&q>.05))}return}
  const b=$('pdf').getBoundingClientRect(),p=(e.clientX-b.left)/b.width;if(e.type==='pointerup'&&Date.now()-s.at<500&&Math.hypot(e.clientX-s.x,e.clientY-s.y)<12&&!String(getSelection()).trim())turn(p<.5?-1:1)};
