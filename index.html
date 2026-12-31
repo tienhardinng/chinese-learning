@@ -212,14 +212,14 @@ function paintCurl(f){const{c,r,x,y,W,H,img,t}=f,g=c.getContext('2d');g.setTrans
  const fw=Math.max(W-fx,1),m=2*ux*uy;g.save();g.globalAlpha=Math.min(1,(1-t)*4);g.transform(2*ux*ux-1,m,m,2*uy*uy-1,a-(2*ux*ux-1)*a,-m*a);
  path(right);g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=24*r;g.fillStyle='#fbf8f1';g.fill();g.shadowColor='transparent';g.clip();
  const al=g.globalAlpha;g.globalAlpha=al*.13;g.drawImage(img,0,0,W,H);g.globalAlpha=al;g.fillStyle=grad(fw,[[0,'rgba(0,0,0,.25)'],[.18,'rgba(255,255,255,.55)'],[.55,'rgba(0,0,0,.03)'],[1,'rgba(0,0,0,.16)']]);g.fillRect(0,0,W,H);g.restore()}
-function endFlip(f,ok){const from=f.t,goal=(f.d>0)===ok?1:0,t0=performance.now(),dur=120+420*Math.abs(goal-from);f.done=true;
- const step=now=>{const p=Math.min(1,(now-t0)/dur);f.t=from+(goal-from)*(1-(1-p)**3);paintCurl(f);if(p<1)return requestAnimationFrame(step);if(f.d>0&&!ok)jump(f.to-1);if(f.d<0&&ok)jump(f.to);f.c.remove();F=null};requestAnimationFrame(step)}
-const turn=async d=>{const f=await startFlip(d);if(f)endFlip(f,true)};
+function endFlip(f,ok){const from=f.t,goal=(f.d>0)===ok?1:0,t0=performance.now(),dur=(f.tap?850:120+420*Math.abs(goal-from));f.done=true;
+ const step=now=>{const p=Math.min(1,(now-t0)/dur);f.t=from+(goal-from)*(f.tap?(1-Math.cos(Math.PI*p))/2:1-(1-p)**3);paintCurl(f);if(p<1)return requestAnimationFrame(step);if(f.d>0&&!ok)jump(f.to-1);if(f.d<0&&ok)jump(f.to);f.c.remove();F=null};requestAnimationFrame(step)}
+const turn=async d=>{const f=await startFlip(d);if(f){f.tap=true;endFlip(f,true)}};
 let sw=null;
-$('pdf').addEventListener('pointerdown',e=>{if(!paged||mode||F||e.button||(e.pointerType==='mouse'&&e.target.closest('.tl span')))return;sw={x:e.clientX,y:e.clientY,at:Date.now()};if(e.pointerType==='mouse')e.preventDefault()});
-window.addEventListener('pointermove',async e=>{const s=sw;if(!s)return;s.lx=e.clientX;const dx=e.clientX-s.x;if(!s.on){if(zoom>1||Math.abs(dx)<12||Math.abs(dx)<Math.abs(e.clientY-s.y)||String(getSelection()).trim())return;s.on=true;s.job=startFlip(dx<0?1:-1)}const f=await s.job;if(f&&!f.done){const q=Math.max(0,Math.min(1,(s.lx-s.x)*-f.d/(f.W*.9)));f.t=f.d>0?q:1-q;paintCurl(f)}});
+$('pdf').addEventListener('pointerdown',e=>{if(!paged||mode||F||e.button)return;const text=e.pointerType==='mouse'&&!!e.target.closest('.tl span');sw={x:e.clientX,y:e.clientY,at:Date.now(),text};if(e.pointerType==='mouse'&&!text)e.preventDefault()});
+window.addEventListener('pointermove',async e=>{const s=sw;if(!s)return;s.lx=e.clientX;const dx=e.clientX-s.x;if(!s.on){if(s.text||zoom>1||Math.abs(dx)<12||Math.abs(dx)<Math.abs(e.clientY-s.y)||String(getSelection()).trim())return;s.on=true;s.job=startFlip(dx<0?1:-1)}const f=await s.job;if(f&&!f.done){const q=Math.max(0,Math.min(1,(s.lx-s.x)*-f.d/(f.W*.9)));f.t=f.d>0?q:1-q;paintCurl(f)}});
 const release=async e=>{const s=sw;sw=null;if(!s)return;if(s.on){const f=await s.job;if(f){const q=f.d>0?f.t:1-f.t,fast=Date.now()-s.at<300;endFlip(f,e.type!=='pointercancel'&&(q>.35||fast&&q>.05))}return}
- const b=$('pdf').getBoundingClientRect(),p=(e.clientX-b.left)/b.width;if(e.type==='pointerup'&&Date.now()-s.at<300&&Math.abs(e.clientX-s.x)<8&&!String(getSelection()).trim()){if(p>.82)turn(1);else if(p<.18)turn(-1)}};
+ const b=$('pdf').getBoundingClientRect(),p=(e.clientX-b.left)/b.width;if(e.type==='pointerup'&&Date.now()-s.at<500&&Math.hypot(e.clientX-s.x,e.clientY-s.y)<12&&!String(getSelection()).trim())turn(p<.5?1:-1)};
 window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);
 document.addEventListener('keydown',e=>{if($('study').hidden||!$('ai').hidden||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1)});
 let st;$('pdf').onscroll=()=>{clearTimeout(st);if(paged)return;st=setTimeout(()=>{const top=$('pdf').getBoundingClientRect().top,el=[...$('pdf').querySelectorAll('.pg')].find(e=>e.getBoundingClientRect().bottom>top+60);if(!el)return;const m=load('pages',{});m[$('books').value]=+el.dataset.n;keep('pages',m);$('page').value=el.dataset.n},250)};
