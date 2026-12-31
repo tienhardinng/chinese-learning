@@ -90,8 +90,35 @@ header.bar{padding:4px 12px}
 #pdf.paged .pg{display:none}#pdf.paged .pg.cur{display:block;animation:turn .22s ease-out}#pdf.paged{touch-action:pan-y pinch-zoom}#pdf.paged.zoomed{touch-action:auto}
 @keyframes turn{from{opacity:.2;transform:translateX(var(--from,24px))}}
 .pane .bar{gap:4px;padding:5px 6px}.pane .bar button.ic,.pane .bar #zo,.pane .bar #zi{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border-radius:50%}.pane .bar select{flex-basis:80px}.pane .bar #page{width:46px!important}
+/* Thanh đầu trang */
+header.bar{position:relative;overflow:hidden;min-height:58px;padding:6px 10px 6px 12px;flex:none}header.bar>:not(.fx){position:relative;z-index:1}
+header.bar b{display:flex;align-items:center;gap:8px;line-height:1;font-size:21px}header b i,.aih i{font:700 22px/1 "Noto Serif SC",serif;font-style:normal;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(150deg,#ff7a6b,#b92a22);color:#fff;box-shadow:0 4px 12px #c8372d66}
+.fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}.fx s{position:absolute;display:block}
+[data-theme=light] header.bar{background:linear-gradient(100deg,#5fb4f5,#a9dbff 55%,#ffd9c2);border-color:#fff}
+[data-theme=light] header b{color:#8f1f19}
+[data-theme=light] .fx s{width:64px;height:20px;border-radius:20px;background:#fff;left:-110px;animation:cloud linear infinite}
+[data-theme=light] .fx s::before,[data-theme=light] .fx s::after{content:"";position:absolute;background:#fff;border-radius:50%;bottom:6px}
+[data-theme=light] .fx s::before{width:30px;height:30px;left:10px}[data-theme=light] .fx s::after{width:22px;height:22px;left:30px}
+@keyframes cloud{to{left:100%}}
+[data-theme=dark] header.bar{background:linear-gradient(100deg,#0b1533,#1b2a55 55%,#33204a)}
+[data-theme=dark] .fx s{top:-10px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:snow linear infinite}
+@keyframes snow{to{transform:translate(22px,90px)}}
+/* Khung tra từ */
+#ai,[data-theme] #ai{background:#f7f9fbf2;padding:18px;gap:14px}[data-theme=dark] #ai{background:#141b22f2}
+.aih{display:flex;align-items:center;gap:12px}#ai .aih h2{margin:0;flex:1;font:600 19px/1.2 "Be Vietnam Pro",sans-serif;color:var(--ink)}.aih small,.eg small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+#ai #close{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;box-shadow:none}
+#ai .search{gap:0;align-items:center;padding:5px;border-radius:30px;background:var(--sf);border:1px solid var(--line);box-shadow:0 6px 20px #0000001a}
+#ai .search:focus-within{border-color:var(--jade)}#ai #q{background:none;border:0;box-shadow:none;outline:0;padding:0 14px}
+#ai #ask,[data-theme=dark] #ai #ask{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--jade);color:#fff;font-size:20px}
+#ai .chips button{min-height:32px;padding:2px 14px;font-size:14px;box-shadow:none}
+#ai .eg,[data-theme=dark] #ai .eg{display:block;width:100%;text-align:left;margin-top:10px;padding:12px 16px;border-radius:16px;background:var(--sf);border:1px solid var(--line);color:var(--ink);box-shadow:none}
+#ai details{font-size:14px;color:var(--mut)}
+#ai .res,#ai .exa{background:var(--sf);border-color:var(--line)}
+.flip{display:none!important}#pdf.paged{user-select:none;-webkit-user-select:none}#pdf.paged .pg.cur{animation:none}
+#curl{position:absolute;z-index:4;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.fx{display:none}}
 </style></head><body>
-<header class="bar"><b>汉语角</b><button id="tS" class="on">Học bài</button><button id="tC">Flashcard</button><button id="theme" aria-label="Đổi giao diện sáng tối"></button><button id="hideFab">Ẩn/hiện nút tra từ</button></header>
+<header class="bar"><div class="fx" aria-hidden="true"></div><b><i>汉</i>语角</b><button id="tS" class="on">Học bài</button><button id="tC">Flashcard</button><button id="theme" aria-label="Đổi giao diện sáng tối"></button><button id="hideFab">Ẩn/hiện nút tra từ</button></header>
 <main>
 <section id="study">
  <div class="pane" id="pv"><div class="bar"><select id="lists" aria-label="Playlist"></select><button id="addList">Thêm playlist</button><button id="delList">Xóa</button><button data-full="pv">Toàn màn hình</button></div><div class="body"><div id="player"></div></div></div>
@@ -109,10 +136,10 @@ header.bar{padding:4px 12px}
 </main>
 <button id="fab" title="Tra từ" aria-label="Tra từ">查</button>
 <aside id="ai" hidden>
- <header><h2>查 Tra từ</h2><button id="close" aria-label="Đóng">✕</button></header>
- <div class="search"><input id="q" placeholder="Hán, pinyin, tiếng Việt hoặc cả câu" enterkeyhint="search"><button id="ask" class="on">Tra</button></div>
+ <div class="aih"><i>查</i><h2>Tra từ<small>Trung – Việt bằng Gemini</small></h2><button id="close" aria-label="Đóng">✕</button></div>
+ <div class="search"><input id="q" placeholder="Nhập từ hoặc câu…" enterkeyhint="search"><button id="ask" aria-label="Tra">➜</button></div>
  <div class="chips" id="hist"></div>
- <div id="out" class="mut">Gõ một từ, một câu hoặc câu hỏi ngữ pháp. Ví dụ: aiqing, “bạn rảnh không”, 了 và 过 khác gì?</div>
+ <div id="out" class="mut">Thử một ví dụ:<button class="eg">aiqing<small>Tra bằng pinyin</small></button><button class="eg">“Bạn rảnh không” nói thế nào?<small>Dịch cả câu</small></button><button class="eg">了 và 过 khác nhau thế nào?<small>Hỏi ngữ pháp</small></button></div>
  <details><summary>Cài đặt API</summary><input id="key" type="password" placeholder="Gemini API key" style="width:100%"><input id="model" style="width:100%;margin-top:6px" aria-label="Tên model"></details>
 </aside>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -138,6 +165,9 @@ let tipT,held=false;const hideTip=()=>{clearTimeout(tipT);$('tip')?.remove()};
 document.addEventListener('pointerdown',e=>{held=false;const b=e.target.closest('[data-tip]');if(!b||e.pointerType==='mouse')return;tipT=setTimeout(()=>{held=true;const t=document.createElement('div'),r=b.getBoundingClientRect();t.id='tip';t.textContent=b.dataset.tip;document.body.append(t);t.style.cssText=`top:${r.bottom+6}px;left:${Math.max(6,Math.min(innerWidth-t.offsetWidth-6,r.left+r.width/2-t.offsetWidth/2))}px`},450)});
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{clearTimeout(tipT);setTimeout(()=>$('tip')?.remove(),900)}));
 document.addEventListener('click',e=>{if(held&&e.target.closest('[data-tip]')){e.stopPropagation();e.preventDefault()}held=false},true);
+const fx=document.querySelector('.fx'),rnd=(a,b)=>a+Math.random()*(b-a);
+for(let k=0;k<36;k++){const s=document.createElement('s');fx.append(s)}
+function weather(t){[...fx.children].forEach((s,k)=>{if(t==='dark'){const z=rnd(2,5);s.style.cssText=`left:${rnd(0,100)}%;width:${z}px;height:${z}px;opacity:${rnd(.4,1)};animation-duration:${rnd(4,9)}s;animation-delay:-${rnd(0,9)}s`}else{const d=rnd(22,48);s.style.cssText=k<7?`top:${rnd(8,46)}px;scale:${rnd(.6,1.2)};opacity:${rnd(.65,.95)};animation-duration:${d}s;animation-delay:-${k*d/7}s`:'display:none'}})}
 /* Video */
 let yt,cur=load('cur',0);
 function drawLists(){$('lists').innerHTML=lists.map((l,i)=>`<option value="${i}">${esc(l.n)}</option>`).join('');$('lists').value=cur=Math.min(cur,lists.length-1)}
@@ -159,16 +189,38 @@ async function openBook(){const n=$('books').value,id=++seq;io?.disconnect();doc
 async function layout(){const d=doc,box=$('pdf');if(!d||!box.clientWidth)return;const n=$('books').value,p=load('pages',{})[n]||1,v=(await d.getPage(1)).getViewport({scale:1}),w=(paged?Math.min(box.clientWidth-12,(box.clientHeight-12)*v.width/v.height):box.clientWidth-12)*zoom;if(d!==doc)return;
  io?.disconnect();box.innerHTML='';box.classList.toggle('paged',paged);box.classList.toggle('zoomed',zoom>1);io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?draw(d,e.target,w):(e.target.innerHTML='',e.target.on=0)),{root:box,rootMargin:'600px 0px'});
  for(let k=1;k<=d.numPages;k++){const el=document.createElement('div');el.className='pg';el.dataset.n=k;el.style.cssText=`width:${w}px;height:${w*v.height/v.width}px`;box.append(el);io.observe(el)}jump(p)}
-async function draw(d,el,w){if(el.on)return;el.on=1;const page=await d.getPage(+el.dataset.n),v=page.getViewport({scale:w/page.getViewport({scale:1}).width});el.style.height=v.height+'px';
+const draw=(d,el,w)=>{if(!el.on)el.job=draw0(d,el,w);return el.job};
+async function draw0(d,el,w){if(el.on)return;el.on=1;const page=await d.getPage(+el.dataset.n),v=page.getViewport({scale:w/page.getViewport({scale:1}).width});el.style.height=v.height+'px';
  const r=Math.min(devicePixelRatio||1,2,Math.sqrt(8e6/(v.width*v.height))),c=document.createElement('canvas'),t=document.createElement('div');c.width=v.width*r;c.height=v.height*r;t.className='tl';t.style.setProperty('--scale-factor',v.scale);el.replaceChildren(c,t);
  paint(el);await page.render({canvasContext:c.getContext('2d'),viewport:v,transform:[r,0,0,r,0,0]}).promise;pdfjsLib.renderTextLayer({textContentSource:await page.getTextContent(),container:t,viewport:v})}
 let paged=load('paged',false),page=1;
 const jump=p=>{const box=$('pdf'),all=box.querySelectorAll('.pg');if(!all.length)return;p=Math.min(all.length,Math.max(1,Math.round(p)||1));page=p;$('page').value=p;const m=load('pages',{});m[$('books').value]=p;keep('pages',m);
  if(paged){box.style.setProperty('--from',(box.dataset.dir<0?'-':'')+'24px');all.forEach((e,k)=>e.classList.toggle('cur',k===p-1));box.scrollTop=box.scrollLeft=0}else box.scrollTop=all[p-1].offsetTop-box.offsetTop};
-const turn=d=>{if(!doc||!paged)return;$('pdf').dataset.dir=d;jump(page+d)};
-$('pgPrev').onclick=()=>turn(-1);$('pgNext').onclick=()=>turn(1);
-let sw=null;$('pdf').addEventListener('pointerdown',e=>sw={x:e.clientX,y:e.clientY,t:Date.now()});
-$('pdf').addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(paged&&!mode&&zoom<=1&&Date.now()-sw.t<600&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&!String(getSelection()).trim())turn(dx<0?1:-1);sw=null});
+let F=null;
+function snap(el){const s=el.querySelector('canvas'),c=document.createElement('canvas');c.width=s.width;c.height=s.height;const g=c.getContext('2d');g.drawImage(s,0,0);g.globalCompositeOperation='multiply';g.globalAlpha=.75;g.fillStyle='#ffe45c';for(const[x,y,w,z]of marks[$('books').value]?.[el.dataset.n]||[])g.fillRect(x*c.width,y*c.height,w*c.width,z*c.height);return c}
+async function startFlip(d){const d0=doc,box=$('pdf'),all=box.querySelectorAll('.pg'),to=page+d;if(!d0||!paged||F||to<1||to>all.length)return null;const f=F={d,to,t:d>0?0:1};
+ const cur=all[page-1],next=all[to-1],w=parseFloat(cur.style.width);
+ try{await Promise.all([draw(d0,cur,w),draw(d0,next,w)]);if(d0!==doc||!next.querySelector('canvas'))throw 0;f.img=snap(d>0?cur:next)}catch{F=null;return null}
+ box.scrollTop=box.scrollLeft=0;const c=document.createElement('canvas'),r=Math.min(devicePixelRatio||1,2),b=box.getBoundingClientRect(),pp=$('pp').getBoundingClientRect(),p=cur.getBoundingClientRect();
+ c.id='curl';c.width=box.clientWidth*r;c.height=box.clientHeight*r;c.style.cssText=`left:${b.left-pp.left}px;top:${b.top-pp.top}px;width:${box.clientWidth}px;height:${box.clientHeight}px`;
+ Object.assign(f,{c,r,x:p.left-b.left,y:p.top-b.top,W:p.width,H:p.height});$('pp').append(c);paintCurl(f);if(d>0)jump(to);return f}
+function paintCurl(f){const{c,r,x,y,W,H,img,t}=f,g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(r,0,0,r,x*r,y*r);
+ const fx=W*(1-t),k=Math.sin(Math.PI*t)*Math.min(H*.09,W*.16),a=fx+k,z=fx-k,L=Math.hypot(z-a,H),ux=(z-a)/L,uy=H/L,path=q=>{g.beginPath();q.forEach(([i,j],n)=>n?g.lineTo(i,j):g.moveTo(i,j));g.closePath()},right=[[a,0],[W,0],[W,H],[z,H]];
+ g.save();path([[0,0],[a,0],[z,H],[0,H]]);g.clip();g.drawImage(img,0,0,W,H);g.restore();
+ const grad=(len,stops)=>{const s=g.createLinearGradient(fx,H/2,fx+uy*len,H/2-ux*len);stops.forEach(([o,col])=>s.addColorStop(o,col));return s};
+ g.save();path(right);g.clip();g.fillStyle=grad(W*.14,[[0,`rgba(0,0,0,${.38*Math.sin(Math.PI*t)})`],[1,'rgba(0,0,0,0)']]);g.fillRect(0,0,W,H);g.restore();
+ const fw=Math.max(W-fx,1),m=2*ux*uy;g.save();g.globalAlpha=Math.min(1,(1-t)*4);g.transform(2*ux*ux-1,m,m,2*uy*uy-1,a-(2*ux*ux-1)*a,-m*a);
+ path(right);g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=24*r;g.fillStyle='#fbf8f1';g.fill();g.shadowColor='transparent';g.clip();
+ const al=g.globalAlpha;g.globalAlpha=al*.13;g.drawImage(img,0,0,W,H);g.globalAlpha=al;g.fillStyle=grad(fw,[[0,'rgba(0,0,0,.25)'],[.18,'rgba(255,255,255,.55)'],[.55,'rgba(0,0,0,.03)'],[1,'rgba(0,0,0,.16)']]);g.fillRect(0,0,W,H);g.restore()}
+function endFlip(f,ok){const from=f.t,goal=(f.d>0)===ok?1:0,t0=performance.now(),dur=120+420*Math.abs(goal-from);f.done=true;
+ const step=now=>{const p=Math.min(1,(now-t0)/dur);f.t=from+(goal-from)*(1-(1-p)**3);paintCurl(f);if(p<1)return requestAnimationFrame(step);if(f.d>0&&!ok)jump(f.to-1);if(f.d<0&&ok)jump(f.to);f.c.remove();F=null};requestAnimationFrame(step)}
+const turn=async d=>{const f=await startFlip(d);if(f)endFlip(f,true)};
+let sw=null;
+$('pdf').addEventListener('pointerdown',e=>{if(!paged||mode||F||e.button||(e.pointerType==='mouse'&&e.target.closest('.tl span')))return;sw={x:e.clientX,y:e.clientY,at:Date.now()};if(e.pointerType==='mouse')e.preventDefault()});
+window.addEventListener('pointermove',async e=>{const s=sw;if(!s)return;s.lx=e.clientX;const dx=e.clientX-s.x;if(!s.on){if(zoom>1||Math.abs(dx)<12||Math.abs(dx)<Math.abs(e.clientY-s.y)||String(getSelection()).trim())return;s.on=true;s.job=startFlip(dx<0?1:-1)}const f=await s.job;if(f&&!f.done){const q=Math.max(0,Math.min(1,(s.lx-s.x)*-f.d/(f.W*.9)));f.t=f.d>0?q:1-q;paintCurl(f)}});
+const release=async e=>{const s=sw;sw=null;if(!s)return;if(s.on){const f=await s.job;if(f){const q=f.d>0?f.t:1-f.t,fast=Date.now()-s.at<300;endFlip(f,e.type!=='pointercancel'&&(q>.35||fast&&q>.05))}return}
+ const b=$('pdf').getBoundingClientRect(),p=(e.clientX-b.left)/b.width;if(e.type==='pointerup'&&Date.now()-s.at<300&&Math.abs(e.clientX-s.x)<8&&!String(getSelection()).trim()){if(p>.82)turn(1);else if(p<.18)turn(-1)}};
+window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);
 document.addEventListener('keydown',e=>{if($('study').hidden||!$('ai').hidden||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1)});
 let st;$('pdf').onscroll=()=>{clearTimeout(st);if(paged)return;st=setTimeout(()=>{const top=$('pdf').getBoundingClientRect().top,el=[...$('pdf').querySelectorAll('.pg')].find(e=>e.getBoundingClientRect().bottom>top+60);if(!el)return;const m=load('pages',{});m[$('books').value]=+el.dataset.n;keep('pages',m);$('page').value=el.dataset.n},250)};
 const setZoom=f=>{zoom=Math.min(3,Math.max(.6,zoom*f));keep('zoom',zoom);layout()};$('zo').onclick=()=>setZoom(.8);$('zi').onclick=()=>setZoom(1.25);
@@ -229,7 +281,7 @@ $('key').onchange=e=>keep('key',e.target.value.trim());$('model').onchange=e=>ke
 const drawHist=()=>{$('hist').innerHTML=load('hist',[]).map(x=>`<button>${esc(x)}</button>`).join('')};
 $('hist').onclick=e=>{if(e.target.tagName==='BUTTON'){$('q').value=e.target.textContent;lookup()}};
 function render(d){const o=$('out');o.className='';o.innerHTML=(d.hanzi?`<div class="res"><div class="h">${esc(d.hanzi)}</div><div class="py">${esc(d.pinyin)}</div><span class="tag" ${d.type?'':'hidden'}>${esc(d.type)}</span><span class="tag" ${d.hsk?'':'hidden'}>${esc(d.hsk)}</span><div class="mean">${esc(d.meaning)}</div><button data-say="${esc(d.hanzi)}">🔊 Nghe</button></div>`:'')+(d.note?`<div class="res note">${esc(d.note)}</div>`:'')+(d.examples||[]).map(x=>`<div class="exa"><div class="h">${esc(x.zh)}</div><div class="py">${esc(x.py)}</div><div>${esc(x.vi)}</div><button data-say="${esc(x.zh)}">🔊</button></div>`).join('')}
-$('out').onclick=e=>{const t=e.target.dataset.say;if(t)speak(t)};
+$('out').onclick=e=>{const g=e.target.closest('.eg');if(g){$('q').value=g.firstChild.textContent;return lookup()}const t=e.target.dataset.say;if(t)speak(t)};
 let asked=0;
 const S={type:'STRING'},obj=(k,extra={})=>({type:'OBJECT',properties:{...Object.fromEntries(k.map(x=>[x,S])),...extra},required:k});
 const SCHEMA=obj(['hanzi','pinyin','type','meaning','hsk','note'],{examples:{type:'ARRAY',items:obj(['zh','py','vi'])}});
@@ -239,7 +291,7 @@ async function lookup(retry){const q=$('q').value.trim(),key=$('key').value.trim
  const d=await r.json();if(!r.ok)throw Error(d.error?.message||r.status);const t=d.candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text||'').join('');if(id!==asked)return;const j=readJSON(t);if(!j){if(retry!==true)return lookup(true);render({note:t})}else render(j);keep('hist',[q,...load('hist',[]).filter(x=>x!==q)].slice(0,8));drawHist()}catch(e){if(id===asked){o.className='mut';o.textContent='Không tra được: '+e.message}}}
 $('ask').onclick=()=>lookup();$('q').onkeydown=e=>{if(e.key==='Enter')lookup()};drawHist();
 /* Sáng / tối */
-const theme=t=>{document.documentElement.dataset.theme=t;icon($('theme'),t==='dark'?'moon':'sun',t==='dark'?'Đang tối, bấm để sáng':'Đang sáng, bấm để tối')};
+const theme=t=>{document.documentElement.dataset.theme=t;weather(t);icon($('theme'),t==='dark'?'moon':'sun',t==='dark'?'Đang tối, bấm để sáng':'Đang sáng, bấm để tối')};
 theme(load('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 $('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';keep('theme',t);theme(t)};
 /* Highlight: lưu toạ độ theo tỉ lệ trang */
